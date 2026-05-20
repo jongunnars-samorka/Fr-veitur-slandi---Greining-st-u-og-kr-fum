@@ -1,0 +1,2123 @@
+<!DOCTYPE html>
+<html lang="is">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Fráveitur Íslands — Greining á stöðu og kröfum</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --teal-deepest: #0F3F3F;
+    --teal-deep: #1B5E5E;
+    --teal: #007A7A;
+    --teal-bright: #00ADB1;
+    --teal-light: #A8D8D9;
+    --teal-mist: #E5F2F3;
+    --cream: #F8F6F1;
+    --ink: #0A1F1F;
+    --ink-soft: #2D4444;
+    --gray: #6B7B7B;
+    --gray-light: #DDE5E5;
+    --white: #FFFFFF;
+    --red: #C44545;
+    --red-soft: #F4D4D4;
+    --amber: #D4A032;
+    --amber-soft: #F8E8C0;
+    --green: #4A9356;
+    --green-soft: #D4E8D8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ============ NAVIGATION ============ */
+  nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    background: rgba(15, 63, 63, 0.98);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(168, 216, 217, 0.1);
+  }
+
+  .nav-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 1rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--white);
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 1.1rem;
+    letter-spacing: 0.02em;
+  }
+
+  .logo-mark {
+    width: 36px;
+    height: 36px;
+    position: relative;
+  }
+  .logo-mark svg { width: 100%; height: 100%; }
+
+  .nav-links {
+    display: flex;
+    gap: 2.5rem;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--teal-light);
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+    position: relative;
+  }
+  .nav-links a:hover { color: var(--white); }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -6px; left: 0;
+    width: 0; height: 2px;
+    background: var(--teal-bright);
+    transition: width 0.3s;
+  }
+  .nav-links a:hover::after { width: 100%; }
+
+  /* ============ HERO ============ */
+  .hero {
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse at top right, rgba(0, 173, 177, 0.15) 0%, transparent 50%),
+      radial-gradient(ellipse at bottom left, rgba(27, 94, 94, 0.6) 0%, transparent 60%),
+      linear-gradient(135deg, var(--teal-deepest) 0%, var(--teal-deep) 50%, var(--teal) 100%);
+    color: var(--white);
+    display: flex;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+    padding-top: 80px;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 20% 50%, transparent 0%, transparent 40%, rgba(0,0,0,0.1) 100%);
+    pointer-events: none;
+  }
+
+  .hero-content {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 4rem 2rem;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 4rem;
+    align-items: center;
+    position: relative;
+  }
+
+  .hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--teal-bright);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    width: 32px; height: 1px;
+    background: var(--teal-bright);
+  }
+
+  h1.hero-title {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    line-height: 1.05;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+  }
+  h1.hero-title em {
+    font-style: italic;
+    color: var(--teal-bright);
+    font-weight: 400;
+  }
+
+  .hero-lead {
+    font-size: 1.2rem;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.85);
+    max-width: 600px;
+    margin-bottom: 2.5rem;
+  }
+
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    border-top: 1px solid rgba(168, 216, 217, 0.2);
+    padding-top: 2rem;
+    max-width: 600px;
+  }
+
+  .stat-num {
+    font-family: 'Fraunces', serif;
+    font-size: 2.8rem;
+    font-weight: 500;
+    color: var(--teal-bright);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .stat-label {
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.6);
+    margin-top: 0.5rem;
+    line-height: 1.3;
+  }
+
+  .hero-visual {
+    position: relative;
+    aspect-ratio: 1;
+    max-width: 500px;
+    margin-left: auto;
+  }
+  .hero-visual svg {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.3));
+    animation: float 6s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-15px); }
+  }
+
+  /* ============ SECTION BASE ============ */
+  section {
+    padding: 6rem 2rem;
+  }
+
+  .section-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .section-header {
+    margin-bottom: 4rem;
+    max-width: 800px;
+  }
+
+  .section-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--teal);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  .section-eyebrow::before {
+    content: '';
+    width: 24px; height: 1px;
+    background: var(--teal);
+  }
+
+  h2 {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--teal-deepest);
+    margin-bottom: 1rem;
+  }
+  h2 em {
+    color: var(--teal);
+    font-style: italic;
+  }
+
+  .section-lead {
+    font-size: 1.15rem;
+    color: var(--ink-soft);
+    line-height: 1.6;
+    max-width: 700px;
+  }
+
+  /* ============ MAP SECTION ============ */
+  .map-section {
+    background: var(--white);
+    position: relative;
+  }
+
+  .map-container {
+    display: grid;
+    grid-template-columns: 1fr 480px;
+    gap: 2rem;
+    align-items: stretch;
+  }
+
+  #map {
+    height: 720px;
+    border-radius: 4px;
+    background: var(--teal-mist);
+    box-shadow: 0 4px 24px rgba(15, 63, 63, 0.08);
+  }
+
+  .leaflet-container {
+    background: #cbe2e3 !important;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .map-sidebar {
+    background: var(--teal-deepest);
+    color: var(--white);
+    padding: 2.5rem;
+    border-radius: 4px;
+    overflow-y: auto;
+    height: 720px;
+    position: relative;
+  }
+
+  .sidebar-default {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    text-align: left;
+  }
+
+  .sidebar-default h3 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.6rem;
+    margin-bottom: 1rem;
+    color: var(--white);
+    font-weight: 500;
+  }
+
+  .sidebar-default p {
+    color: var(--teal-light);
+    line-height: 1.6;
+    margin-bottom: 2rem;
+    font-size: 0.95rem;
+  }
+
+  .legend {
+    margin-top: auto;
+  }
+  .legend-title {
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--teal-bright);
+    margin-bottom: 1rem;
+    font-weight: 600;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.6rem;
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.85);
+  }
+  .legend-dot {
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    border: 2px solid var(--white);
+  }
+  .legend-dot.full { background: var(--green); }
+  .legend-dot.partial { background: var(--amber); }
+  .legend-dot.none { background: var(--red); }
+  .legend-dot.unsure { background: var(--gray); }
+
+  /* Detail view in sidebar */
+  .detail-view { display: none; }
+  .detail-view.active { display: block; }
+  .sidebar-default.hidden { display: none; }
+
+  .detail-back {
+    background: transparent;
+    border: 1px solid rgba(168, 216, 217, 0.3);
+    color: var(--teal-light);
+    padding: 0.4rem 0.9rem;
+    font-size: 0.8rem;
+    border-radius: 100px;
+    cursor: pointer;
+    font-family: inherit;
+    margin-bottom: 1.5rem;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .detail-back:hover {
+    background: rgba(168, 216, 217, 0.1);
+    color: var(--white);
+  }
+
+  .detail-name {
+    font-family: 'Fraunces', serif;
+    font-size: 2rem;
+    font-weight: 500;
+    color: var(--white);
+    margin-bottom: 0.25rem;
+    line-height: 1.1;
+  }
+  .detail-region {
+    color: var(--teal-bright);
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+
+  .detail-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-top: 1px solid rgba(168, 216, 217, 0.15);
+    border-bottom: 1px solid rgba(168, 216, 217, 0.15);
+    margin-bottom: 1.5rem;
+  }
+  .detail-stat .label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--teal-light);
+    margin-bottom: 0.25rem;
+  }
+  .detail-stat .value {
+    font-family: 'Fraunces', serif;
+    font-size: 1.4rem;
+    color: var(--white);
+    font-weight: 500;
+  }
+
+  .compliance-block {
+    margin-bottom: 1.2rem;
+    padding: 1rem 1.2rem;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.04);
+    border-left: 3px solid var(--gray);
+  }
+  .compliance-block.full { border-left-color: var(--green); }
+  .compliance-block.partial { border-left-color: var(--amber); }
+  .compliance-block.none { border-left-color: var(--red); }
+
+  .compliance-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+  }
+  .compliance-name {
+    font-size: 0.85rem;
+    color: var(--teal-light);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+  }
+  .compliance-badge {
+    font-size: 0.7rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 100px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+  }
+  .compliance-badge.full { background: var(--green); color: var(--white); }
+  .compliance-badge.partial { background: var(--amber); color: var(--ink); }
+  .compliance-badge.none { background: var(--red); color: var(--white); }
+
+  .compliance-detail {
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.85);
+    line-height: 1.5;
+  }
+  .compliance-detail strong {
+    color: var(--white);
+  }
+
+  .gap-list {
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.75);
+  }
+  .gap-list li {
+    list-style: none;
+    padding-left: 1rem;
+    position: relative;
+    margin-bottom: 0.2rem;
+  }
+  .gap-list li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--teal-bright);
+  }
+
+  /* Custom Leaflet markers */
+  .marker-wrap {
+    background: transparent !important;
+    border: none !important;
+  }
+  .custom-marker {
+    border-radius: 50%;
+    border: 2.5px solid white;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .custom-marker:hover {
+    transform: scale(1.3);
+    z-index: 1000 !important;
+  }
+
+  /* ============ TREATMENT STAGES SECTION ============ */
+  .stages-section {
+    background: var(--white);
+    border-top: 1px solid var(--gray-light);
+  }
+
+  .stages-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1.25rem;
+    margin-top: 3rem;
+  }
+
+  .stage-card {
+    background: var(--cream);
+    border-radius: 4px;
+    padding: 2rem 1.5rem;
+    position: relative;
+    border: 1px solid var(--gray-light);
+    overflow: hidden;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .stage-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(15, 63, 63, 0.1);
+    border-color: var(--teal-bright);
+  }
+  .stage-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: var(--teal-bright);
+  }
+  .stage-card.s1::before { background: linear-gradient(90deg, #A8D8D9 0%, #7DC4C6 100%); }
+  .stage-card.s2::before { background: linear-gradient(90deg, #00ADB1 0%, #007A7A 100%); }
+  .stage-card.s3::before { background: linear-gradient(90deg, #4A9356 0%, #2C6B38 100%); }
+  .stage-card.s4::before { background: linear-gradient(90deg, #D4A032 0%, #A67A1E 100%); }
+
+  .stage-num {
+    font-family: 'Fraunces', serif;
+    font-size: 3.5rem;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--teal);
+    letter-spacing: -0.03em;
+    margin-bottom: 0.5rem;
+  }
+  .stage-card.s1 .stage-num { color: #7DC4C6; }
+  .stage-card.s2 .stage-num { color: #007A7A; }
+  .stage-card.s3 .stage-num { color: #2C6B38; }
+  .stage-card.s4 .stage-num { color: #A67A1E; }
+
+  .stage-name {
+    font-family: 'Fraunces', serif;
+    font-size: 1.2rem;
+    font-weight: 500;
+    color: var(--teal-deepest);
+    margin-bottom: 0.5rem;
+    line-height: 1.2;
+  }
+
+  .stage-removes {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--teal);
+    font-weight: 600;
+    margin-bottom: 1rem;
+  }
+
+  .stage-desc {
+    font-size: 0.88rem;
+    color: var(--ink-soft);
+    line-height: 1.55;
+    margin-bottom: 1rem;
+  }
+
+  .stage-spec {
+    font-size: 0.8rem;
+    color: var(--gray);
+    border-top: 1px dashed var(--gray-light);
+    padding-top: 0.85rem;
+    line-height: 1.45;
+  }
+  .stage-spec strong {
+    color: var(--teal-deep);
+    display: block;
+    margin-bottom: 0.2rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .stage-flow {
+    margin-top: 3rem;
+    background: var(--teal-deepest);
+    color: var(--white);
+    padding: 2rem 2.5rem;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+  .stage-flow-icon {
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--teal-bright);
+    color: var(--teal-deepest);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Fraunces', serif;
+    font-size: 1.5rem;
+    font-weight: 600;
+  }
+  .stage-flow-text {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.9);
+  }
+  .stage-flow-text strong {
+    color: var(--teal-bright);
+  }
+
+  /* ============ LAWS SECTION ============ */
+  .laws-section {
+    background: var(--cream);
+  }
+
+  .laws-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .law-card {
+    background: var(--white);
+    border: 1px solid var(--gray-light);
+    border-radius: 4px;
+    overflow: hidden;
+    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+  }
+  .law-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--teal-bright);
+    transform: scaleY(0);
+    transform-origin: top;
+    transition: transform 0.3s;
+  }
+  .law-card:hover {
+    border-color: var(--teal-bright);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(15, 63, 63, 0.12);
+  }
+  .law-card:hover::before {
+    transform: scaleY(1);
+  }
+
+  .law-card-header {
+    padding: 1.75rem 1.75rem 1.25rem;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .law-type {
+    display: inline-block;
+    font-size: 0.7rem;
+    padding: 0.25rem 0.65rem;
+    background: var(--teal-mist);
+    color: var(--teal);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 600;
+    border-radius: 100px;
+    margin-bottom: 0.85rem;
+  }
+
+  .law-name {
+    font-family: 'Fraunces', serif;
+    font-size: 1.25rem;
+    font-weight: 500;
+    color: var(--teal-deepest);
+    margin-bottom: 0.5rem;
+    line-height: 1.25;
+  }
+
+  .law-meta {
+    font-size: 0.85rem;
+    color: var(--gray);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .law-expand {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--teal-mist);
+    color: var(--teal);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    transition: all 0.3s;
+    font-weight: 300;
+  }
+
+  .law-card.open .law-expand {
+    transform: rotate(45deg);
+    background: var(--teal);
+    color: var(--white);
+  }
+
+  .law-card-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .law-card.open .law-card-body {
+    max-height: 2000px;
+  }
+
+  .law-card-content {
+    padding: 0 1.75rem 1.75rem;
+    border-top: 1px solid var(--gray-light);
+    padding-top: 1.25rem;
+  }
+
+  .law-section {
+    margin-bottom: 1.5rem;
+  }
+  .law-section:last-child { margin-bottom: 0; }
+
+  .law-section h4 {
+    font-size: 0.75rem;
+    color: var(--teal);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+
+  .law-section p {
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+    line-height: 1.6;
+  }
+
+  .law-section ul {
+    list-style: none;
+    margin-top: 0.4rem;
+  }
+  .law-section li {
+    font-size: 0.9rem;
+    color: var(--ink-soft);
+    line-height: 1.55;
+    padding-left: 1.2rem;
+    position: relative;
+    margin-bottom: 0.4rem;
+  }
+  .law-section li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.55rem;
+    width: 6px;
+    height: 6px;
+    background: var(--teal-bright);
+    border-radius: 50%;
+  }
+
+  .change-banner {
+    background: linear-gradient(135deg, var(--teal-deepest) 0%, var(--teal) 100%);
+    color: var(--white);
+    padding: 1rem 1.2rem;
+    border-radius: 4px;
+    margin-top: 1.25rem;
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+  }
+  .change-banner-icon {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    background: var(--teal-bright);
+    color: var(--teal-deepest);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+  .change-banner-text {
+    font-size: 0.85rem;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.92);
+  }
+  .change-banner-text strong {
+    color: var(--teal-bright);
+    display: block;
+    margin-bottom: 0.15rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* ============ COST SECTION ============ */
+  .cost-section {
+    background: var(--teal-deepest);
+    color: var(--white);
+    position: relative;
+    overflow: hidden;
+  }
+  .cost-section::before {
+    content: '';
+    position: absolute;
+    top: -200px; right: -200px;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0, 173, 177, 0.1) 0%, transparent 70%);
+  }
+
+  .cost-section .section-eyebrow {
+    color: var(--teal-bright);
+  }
+  .cost-section .section-eyebrow::before {
+    background: var(--teal-bright);
+  }
+  .cost-section h2 {
+    color: var(--white);
+  }
+  .cost-section h2 em {
+    color: var(--teal-bright);
+  }
+  .cost-section .section-lead {
+    color: rgba(255, 255, 255, 0.75);
+  }
+
+  .cost-headline {
+    background: linear-gradient(135deg, rgba(0, 173, 177, 0.15) 0%, rgba(168, 216, 217, 0.05) 100%);
+    border: 1px solid rgba(0, 173, 177, 0.3);
+    border-radius: 4px;
+    padding: 3rem;
+    margin: 3rem 0;
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 3rem;
+    align-items: center;
+  }
+
+  .cost-bignum {
+    font-family: 'Fraunces', serif;
+    font-size: 5rem;
+    font-weight: 500;
+    color: var(--teal-bright);
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+  .cost-bignum .unit {
+    font-size: 1.5rem;
+    color: var(--teal-light);
+    margin-left: 0.5rem;
+    letter-spacing: 0;
+  }
+  .cost-bignum-label {
+    color: var(--teal-light);
+    margin-top: 1rem;
+    font-size: 0.95rem;
+  }
+
+  .cost-breakdown h3 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.3rem;
+    margin-bottom: 1rem;
+    color: var(--white);
+    font-weight: 500;
+  }
+  .cost-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.6rem 0;
+    border-bottom: 1px dashed rgba(168, 216, 217, 0.2);
+    font-size: 0.95rem;
+    color: rgba(255, 255, 255, 0.9);
+  }
+  .cost-row:last-child {
+    border-bottom: none;
+    padding-top: 1rem;
+    margin-top: 0.4rem;
+    border-top: 2px solid var(--teal-bright);
+    font-weight: 600;
+    color: var(--white);
+    font-size: 1.05rem;
+  }
+  .cost-row .amount {
+    color: var(--teal-bright);
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+  }
+
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin: 3rem 0;
+  }
+
+  .chart-card {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(168, 216, 217, 0.15);
+    border-radius: 4px;
+    padding: 2rem;
+  }
+
+  .chart-card h3 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.25rem;
+    font-weight: 500;
+    color: var(--white);
+    margin-bottom: 0.4rem;
+  }
+  .chart-card .chart-sub {
+    color: var(--teal-light);
+    font-size: 0.85rem;
+    margin-bottom: 1.5rem;
+  }
+  .chart-wrap {
+    position: relative;
+    height: 340px;
+  }
+
+  /* Cost comparison bars */
+  .comparison-section {
+    margin-top: 4rem;
+  }
+  .comparison-section h3 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.6rem;
+    color: var(--white);
+    margin-bottom: 0.4rem;
+    font-weight: 500;
+  }
+  .comparison-section .chart-sub {
+    color: var(--teal-light);
+    font-size: 0.95rem;
+    margin-bottom: 2rem;
+  }
+
+  .compare-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+  }
+  .compare-bar {
+    display: grid;
+    grid-template-columns: minmax(180px, 260px) 1fr minmax(90px, 120px);
+    gap: 1.5rem;
+    align-items: center;
+  }
+  .compare-bar .name {
+    font-size: 0.95rem;
+    color: rgba(255, 255, 255, 0.9);
+    text-align: right;
+    line-height: 1.3;
+  }
+  .compare-bar .name strong {
+    color: var(--white);
+    display: block;
+    font-weight: 600;
+  }
+  .compare-bar .name .small {
+    font-size: 0.75rem;
+    color: var(--teal-light);
+    font-weight: normal;
+    margin-top: 0.15rem;
+  }
+  .bar-track {
+    height: 32px;
+    background: rgba(168, 216, 217, 0.08);
+    border-radius: 2px;
+    overflow: hidden;
+    position: relative;
+  }
+  .bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--teal-bright) 0%, var(--teal) 100%);
+    border-radius: 2px;
+    width: 0;
+    transition: width 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+    position: relative;
+    min-width: 2px;
+  }
+  .bar-fill.highlight {
+    background: linear-gradient(90deg, #FFB84D 0%, #D4A032 100%);
+  }
+  .compare-bar .value {
+    font-family: 'Fraunces', serif;
+    color: var(--teal-bright);
+    font-size: 1.05rem;
+    font-weight: 500;
+    text-align: left;
+  }
+  .compare-bar.highlight .value {
+    color: var(--amber);
+  }
+
+  /* Timeline */
+  .timeline-section {
+    margin-top: 4rem;
+    padding-top: 4rem;
+    border-top: 1px solid rgba(168, 216, 217, 0.15);
+  }
+  .timeline-section h3 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.6rem;
+    color: var(--white);
+    margin-bottom: 0.4rem;
+    font-weight: 500;
+  }
+  .timeline-section .chart-sub {
+    color: var(--teal-light);
+    font-size: 0.95rem;
+    margin-bottom: 2.5rem;
+  }
+  .timeline {
+    position: relative;
+    padding-left: 32px;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 12px; top: 8px; bottom: 8px;
+    width: 2px;
+    background: linear-gradient(180deg, var(--teal-bright) 0%, rgba(168, 216, 217, 0.2) 100%);
+  }
+  .timeline-item {
+    position: relative;
+    padding-bottom: 1.5rem;
+    padding-left: 1.5rem;
+  }
+  .timeline-item:last-child { padding-bottom: 0; }
+  .timeline-dot {
+    position: absolute;
+    left: -28px;
+    top: 4px;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--teal-deepest);
+    border: 3px solid var(--teal-bright);
+  }
+  .timeline-year {
+    font-family: 'Fraunces', serif;
+    font-size: 1.2rem;
+    font-weight: 500;
+    color: var(--teal-bright);
+    margin-bottom: 0.2rem;
+  }
+  .timeline-desc {
+    font-size: 0.95rem;
+    color: rgba(255, 255, 255, 0.85);
+    line-height: 1.5;
+  }
+
+  /* ============ FOOTER ============ */
+  footer {
+    background: var(--ink);
+    color: rgba(255, 255, 255, 0.5);
+    padding: 3rem 2rem;
+    text-align: center;
+    font-size: 0.85rem;
+  }
+  footer a {
+    color: var(--teal-bright);
+    text-decoration: none;
+  }
+
+  /* ============ RESPONSIVE ============ */
+  @media (max-width: 1024px) {
+    .hero-content { grid-template-columns: 1fr; }
+    .hero-visual { display: none; }
+    .map-container { grid-template-columns: 1fr; }
+    #map, .map-sidebar { height: 500px; }
+    .cost-headline { grid-template-columns: 1fr; }
+    .charts-grid { grid-template-columns: 1fr; }
+    .compare-bar { grid-template-columns: 1fr; gap: 0.5rem; }
+    .compare-bar .name { text-align: left; }
+    .nav-links { display: none; }
+  }
+
+  /* ============ ACCESSIBILITY ============ */
+  .sr-only {
+    position: absolute;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden;
+    clip: rect(0,0,0,0);
+    border: 0;
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+          <path d="M 20 4 A 16 16 0 1 0 32 28 L 28 24 A 11 11 0 1 1 20 9 Z" fill="#00ADB1" />
+        </svg>
+      </div>
+      <span>Fráveitur Íslands</span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#map-section">Kort</a></li>
+      <li><a href="#stages">Hreinsunarstig</a></li>
+      <li><a href="#laws">Lög og reglur</a></li>
+      <li><a href="#cost">Kostnaður</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="hero">
+  <div class="hero-content">
+    <div>
+      <div class="hero-eyebrow">Greining · Maí 2026</div>
+      <h1 class="hero-title">Staða fráveitumála á <em>Íslandi</em> í ljósi nýrra krafna</h1>
+      <p class="hero-lead">
+        Aðeins tvö af tuttugu og níu þéttbýlum á Íslandi uppfylla gildandi kröfur um skólphreinsun. Ný fráveitutilskipun ESB tekur við og krefst gríðarlegrar uppbyggingar á næstu tveimur áratugum.
+      </p>
+      <div class="hero-stats">
+        <div>
+          <div class="stat-num">2<span style="font-size:1.5rem;color:var(--teal-light);">/29</span></div>
+          <div class="stat-label">þéttbýla uppfylla núverandi kröfur (2024)</div>
+        </div>
+        <div>
+          <div class="stat-num">82<span style="font-size:1.5rem;color:var(--teal-light);">%</span></div>
+          <div class="stat-label">íbúa fá aðeins grófhreinsun</div>
+        </div>
+        <div>
+          <div class="stat-num">127<span style="font-size:1.5rem;color:var(--teal-light);"> ma</span></div>
+          <div class="stat-label">heildarkostnaður efri mörk (Efla, 2026)</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="ringGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#00ADB1" stop-opacity="0.3"/>
+            <stop offset="100%" stop-color="#00ADB1" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="200" cy="200" r="180" fill="url(#ringGrad)"/>
+        <!-- Samorka-inspired ring/circle with cutout -->
+        <path d="M 200 60 A 140 140 0 1 0 305 235 L 270 215 A 100 100 0 1 1 200 100 Z"
+              fill="#FFFFFF" opacity="0.95"/>
+        <!-- Decorative droplet circles -->
+        <circle cx="200" cy="200" r="40" fill="none" stroke="#A8D8D9" stroke-width="1" opacity="0.4"/>
+        <circle cx="200" cy="200" r="60" fill="none" stroke="#A8D8D9" stroke-width="1" opacity="0.3"/>
+        <circle cx="200" cy="200" r="80" fill="none" stroke="#A8D8D9" stroke-width="1" opacity="0.2"/>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<!-- ============ MAP SECTION ============ -->
+<section class="map-section" id="map-section">
+  <div class="section-inner">
+    <div class="section-header">
+      <div class="section-eyebrow">Kort · 29 þéttbýli</div>
+      <h2>Fráveitur Íslands á <em>landakortinu</em></h2>
+      <p class="section-lead">
+        Smelltu á punkt til að sjá stöðu hverrar fráveitu — núverandi hreinsun, samræmi við gildandi reglugerð og hvað vantar upp á að standast kröfur nýrrar ESB-tilskipunar.
+      </p>
+    </div>
+
+    <div class="map-container">
+      <div id="map" aria-label="Kort yfir fráveitur Íslands"></div>
+      <aside class="map-sidebar">
+        <div class="sidebar-default" id="sidebar-default">
+          <h3>Veldu fráveitu á kortinu</h3>
+          <p>Smelltu á einhvern punkt til að sjá nánari upplýsingar um þá fráveitu — íbúafjölda, hreinsiaðferð og hvort hún standist gildandi kröfur og kröfur nýrrar ESB-tilskipunar.</p>
+          <div class="legend">
+            <div class="legend-title">Lyklun</div>
+            <div class="legend-item"><span class="legend-dot full"></span> Uppfyllir kröfur</div>
+            <div class="legend-item"><span class="legend-dot partial"></span> Að hluta / í vinnslu</div>
+            <div class="legend-item"><span class="legend-dot none"></span> Uppfyllir ekki kröfur</div>
+            <div class="legend-item"><span class="legend-dot unsure"></span> Engin gögn / óvíst</div>
+          </div>
+        </div>
+        <div class="detail-view" id="detail-view">
+          <button class="detail-back" onclick="closeDetail()">← Til baka</button>
+          <div id="detail-content"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TREATMENT STAGES SECTION ============ -->
+<section class="stages-section" id="stages">
+  <div class="section-inner">
+    <div class="section-header">
+      <div class="section-eyebrow">Hreinsunarstig</div>
+      <h2>Frá grófhreinsun til <em>fjórða þreps</em></h2>
+      <p class="section-lead">
+        Skólphreinsun er stigbundin: hvert þrep fjarlægir nýjan flokk mengandi efna. Reglugerðir og tilskipanir gera kröfu um mismunandi stig eftir stærð þéttbýlis og viðkvæmni viðtakans.
+      </p>
+    </div>
+
+    <div class="stages-grid">
+
+      <div class="stage-card s1">
+        <div class="stage-num">1.</div>
+        <div class="stage-name">Eins þreps hreinsun</div>
+        <div class="stage-removes">Svifagnir · lífræn efni</div>
+        <div class="stage-desc">
+          Hreinsun skólps með aflfræðilegum og/eða efnafræðilegum aðferðum þar sem svifagnir eru botnfelldar — eða önnur sambærileg hreinsun.
+        </div>
+        <div class="stage-spec">
+          <strong>Lögbundnar kröfur</strong>
+          BOD₅-gildi lækkar um a.m.k. 20% og heildarmagn svifagna lækkar um a.m.k. 50% áður en skólpinu er losað.
+        </div>
+      </div>
+
+      <div class="stage-card s2">
+        <div class="stage-num">2.</div>
+        <div class="stage-name">Tveggja þrepa hreinsun</div>
+        <div class="stage-removes">Lífbrjótanlegt lífrænt efni</div>
+        <div class="stage-desc">
+          Frekari hreinsun en eins þreps, oftast með líffræðilegri hreinsun sem fylgt er eftir með botnfellingu. Rotþró með siturlögn telst t.d. tveggja þrepa hreinsun.
+        </div>
+        <div class="stage-spec">
+          <strong>Lögbundnar kröfur (viðauki I)</strong>
+          BOD₅ ≤ 25 mg/l (70–90% minnkun) · COD ≤ 125 mg/l (75% minnkun) · Svifagnir ≤ 35 mg/l (90% minnkun).
+        </div>
+      </div>
+
+      <div class="stage-card s3">
+        <div class="stage-num">3.</div>
+        <div class="stage-name">Þriggja þrepa hreinsun</div>
+        <div class="stage-removes">Köfnunarefni · fosfór</div>
+        <div class="stage-desc">
+          Ítarleg hreinsun á viðkvæmum svæðum þar sem krafist er meira en tveggja þrepa hreinsunar. Felst í líffræðilegri eða eðlisefnafræðilegri hreinsun á næringarefnum.
+        </div>
+        <div class="stage-spec">
+          <strong>Lögbundnar kröfur (viðauki II)</strong>
+          Heildarfosfór ≤ 1–2 mg/l (80% minnkun) · Heildarköfnunarefni ≤ 10–15 mg/l (70–80% minnkun). Hindrar ofauðgun viðtaka.
+        </div>
+      </div>
+
+      <div class="stage-card s4">
+        <div class="stage-num">4.</div>
+        <div class="stage-name">Fjórða þreps hreinsun</div>
+        <div class="stage-removes">Örmengunarefni · lyfjaleifar</div>
+        <div class="stage-desc">
+          Nýtt þrep samkvæmt ESB-tilskipun 2024/3019. Hreinsiferli sem dregur úr breiðu litrófi örmengunarefna — lyfjaleifum, snyrtivörum, hormónum og öðrum lífseigum efnum.
+        </div>
+        <div class="stage-spec">
+          <strong>Lögbundnar kröfur (ESB)</strong>
+          A.m.k. 80% minnkun á 6 af 12 vísabreytum. Krefst sérhæfðs búnaðar — ósón, virkjað kol eða svipuð tækni.
+        </div>
+      </div>
+
+    </div>
+
+    <div class="stage-flow">
+      <div class="stage-flow-icon">i</div>
+      <div class="stage-flow-text">
+        <strong>Grófhreinsun</strong> — hreinsun fastra hluta með rist eða síu — er forhreinsun og telst ekki sérstakt þrep. <strong>Viðeigandi hreinsun</strong> er aftur á móti hugtak í íslenskri reglugerð sem þýðir lágmarkshreinsun miðað við aðstæður, oftast síun eða rotþró með siturlögn.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ LAWS SECTION ============ -->
+<section class="laws-section" id="laws">
+  <div class="section-inner">
+    <div class="section-header">
+      <div class="section-eyebrow">Laga- og reglumhverfi</div>
+      <h2>Lög, reglur og <em>nauðsynlegar breytingar</em></h2>
+      <p class="section-lead">
+        Smelltu á hverja grein til að sjá hvaða breytingar þarf við innleiðingu ESB-tilskipunar 2024/3019.
+      </p>
+    </div>
+
+    <div class="laws-grid" id="laws-grid"></div>
+  </div>
+</section>
+
+<!-- ============ COST SECTION ============ -->
+<section class="cost-section" id="cost">
+  <div class="section-inner">
+    <div class="section-header">
+      <div class="section-eyebrow">Kostnaðarmat Eflu · 2026</div>
+      <h2>Hvað kostar að uppfylla <em>nýju kröfurnar?</em></h2>
+      <p class="section-lead">
+        Verkfræðistofan Efla mat heildarkostnað við uppbyggingu fráveitna á Íslandi vegna núgildandi reglugerðar og viðbótarkostnað vegna nýrrar ESB-tilskipunar. Niðurstaðan: 78–127 milljarðar króna.
+      </p>
+    </div>
+
+    <div class="cost-headline">
+      <div>
+        <div class="cost-bignum">78<span class="unit">–127</span></div>
+        <div class="cost-bignum-label">milljarðar króna í heildarkostnað yfir 20 ára tímabil</div>
+      </div>
+      <div class="cost-breakdown">
+        <h3>Sundurliðun</h3>
+        <div class="cost-row">
+          <span>Kostnaður v/ gildandi reglugerðar</span>
+          <span class="amount">29–46 ma.kr.</span>
+        </div>
+        <div class="cost-row">
+          <span>Viðbótarkostnaður v/ nýrrar ESB-tilskipunar</span>
+          <span class="amount">49–81 ma.kr.</span>
+        </div>
+        <div class="cost-row">
+          <span>Samtals</span>
+          <span class="amount">78–127 ma.kr.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="charts-grid">
+      <div class="chart-card">
+        <h3>Kostnaður v/ gildandi reglugerðar</h3>
+        <p class="chart-sub">29–46 milljarðar — skipting eftir kröfu</p>
+        <div class="chart-wrap"><canvas id="chart-current"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <h3>Viðbótarkostnaður v/ ESB-tilskipunar</h3>
+        <p class="chart-sub">49–81 milljarðar — skipting eftir kröfu</p>
+        <div class="chart-wrap"><canvas id="chart-new"></canvas></div>
+      </div>
+    </div>
+
+    <div class="comparison-section">
+      <h3>Samanburður við önnur opinber útgjöld</h3>
+      <p class="chart-sub">Til viðmiðunar — efri mörk fráveitukostnaðar (127 ma.kr.) borið saman við önnur opinber verkefni eða útgjöld á Íslandi.</p>
+
+      <div class="compare-bars" id="compare-bars"></div>
+    </div>
+
+    <div class="timeline-section">
+      <h3>Tímalína innleiðingar samkvæmt ESB-tilskipun 2024/3019</h3>
+      <p class="chart-sub">Helstu tímamörk sem Ísland þarf að uppfylla samkvæmt nýrri tilskipun.</p>
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-year">2027</div>
+          <div class="timeline-desc">Birta lista yfir svæði sem eru viðkvæm fyrir ofauðgun (eutrophication-sensitive areas).</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-year">2028</div>
+          <div class="timeline-desc">Framlengt framleiðendaábyrgðarkerfi (EPR) tekur gildi — lyfja- og snyrtivörufyrirtæki greiða hluta kostnaðar fjórða þreps hreinsunar.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-year">2035</div>
+          <div class="timeline-desc">Öll þéttbýli 1.000–2.000 pe með kröfu um tveggja þrepa hreinsun (kostnaður v/ Íslands: 2–4 ma.kr.).</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-year">2037</div>
+          <div class="timeline-desc">Þéttbýli 2.000+ pe sem losa í strandsjó þurfa tveggja þrepa hreinsun (kostnaður v/ Íslands: 13–21 ma.kr.).</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-year">2039</div>
+          <div class="timeline-desc">Þriggja þrepa hreinsun komin á í öllum stöðvum ≥ 150.000 pe (kostnaður: 21–34 ma.kr.). Samþættar vatnsáætlanir tilbúnar.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-year">2045</div>
+          <div class="timeline-desc">Fjórða þrep (örmengunarefni) komið á í stöðvum ≥ 150.000 pe (5–8 ma.kr.). Orkuhlutleysi fráveitustöðva náð.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Heimildir: Stöðuskýrsla fráveitumála 2024 (Umhverfis- og orkustofnun) · Reglugerð nr. 1450/2025 · Tilskipun (EB) 2024/3019 · Kostnaðarmat Eflu (Fagþing Samorku, 8. maí 2026) · Útlit byggt á vörumerki Samorku.</p>
+  <p style="margin-top:0.5rem;">© 2026 — Greining unnin í maí 2026.</p>
+</footer>
+
+<script>
+// ============================================================
+// DATA: 29 wastewater plants in Iceland
+// ============================================================
+const fraveitur = [
+  // [name, lat, lng, region, pe, residents, currentTreatment,
+  //  oldReg{status, krafa, gap}, newReg{status, krafa, gap}, euDir{status, krafa, gap}]
+  {
+    name: "Reykjavík og nágrenni", region: "Höfuðborgarsvæðið",
+    coords: [64.1466, -21.9426], pe: 352440, residents: 209115,
+    treatment: "Grófhreinsun (Ánanaust og Klettagarðar)",
+    oldReg: { status: "none", krafa: "Eins þreps hreinsun (síður viðkvæmt 2025)", gap: ["Uppfyllir ekki BOD5 lækkun um 20%", "Uppfyllir ekki kröfur um svifagnir 50%"] },
+    newReg: { status: "none", krafa: "Eins þreps hreinsun með mælingum", gap: ["Sömu vandamál og fyrri reglugerð", "Bráðabirgðaákvæði til 31.12.2027 fyrir núverandi búnað"] },
+    euDir: { status: "none", krafa: "3ja og 4ða þreps hreinsun (≥150.000 pe)", gap: ["Engin þriggja þrepa hreinsun — þarf fyrir 2039", "Engin fjórða þreps hreinsun á örmengunarefnum — þarf fyrir 2045", "Samþætt vatnsáætlun (IUWMP) þarf fyrir 2039", "Orkuhlutleysi þarf 2045"] }
+  },
+  {
+    name: "Hafnarfjörður", region: "Höfuðborgarsvæðið",
+    coords: [64.0671, -21.9527], pe: 49885, residents: 30525,
+    treatment: "Grófhreinsun (ein stöð)",
+    oldReg: { status: "partial", krafa: "Eins þreps (síður viðkvæmt til 1.1.2026)", gap: ["Ekki vitað hvort kröfur séu uppfylltar (BOD5/svifagnir)"] },
+    newReg: { status: "partial", krafa: "Sömu kröfur, endurmat 2026", gap: ["Vantar mælingar til staðfestingar"] },
+    euDir: { status: "none", krafa: "Tveggja þrepa hreinsun fyrir 2037", gap: ["Síður viðkvæmt svæði fellur niður á næstu árum", "Þarf tveggja þrepa hreinsun (allt að 21 ma.kr. fyrir alla landsbyggðina)"] }
+  },
+  {
+    name: "Álftanes", region: "Höfuðborgarsvæðið",
+    coords: [64.1031, -22.0117], pe: 2530, residents: 2530,
+    treatment: "Rotþrær og 6 útrásir",
+    oldReg: { status: "none", krafa: "Viðeigandi hreinsun", gap: ["Skólp í sjó óhreinsað við Hrakhólma", "Vinna hafin við að tengja við Skerjafjarðarveitu"] },
+    newReg: { status: "none", krafa: "Viðeigandi hreinsun", gap: ["Sömu vandamál"] },
+    euDir: { status: "none", krafa: "Tveggja þrepa hreinsun fyrir 2037", gap: ["Þarf tengingu við stærri hreinsistöð"] }
+  },
+  {
+    name: "Akureyri", region: "Norðurland eystra",
+    coords: [65.6835, -18.0878], pe: 99700, residents: 19896,
+    treatment: "Grófhreinsun + sandfelling (frá 2020)",
+    oldReg: { status: "partial", krafa: "Eins þreps (síður viðkvæmt til 2026)", gap: ["Næstum því kröfum náð (BOD5 yfir 20%)", "Vantar enn staðfestingu á svifögnum"] },
+    newReg: { status: "partial", krafa: "Sömu kröfur, endurmat 2026", gap: ["Endurmat viðtaka 2026"] },
+    euDir: { status: "none", krafa: "Tveggja þrepa hreinsun fyrir 2037", gap: ["Endurmat á síður viðkvæmu svæði", "Mun ekki hafa heimild eftir 2037"] }
+  },
+  {
+    name: "Akranes", region: "Vesturland",
+    coords: [64.3221, -22.0769], pe: 31248, residents: 8159,
+    treatment: "Grófhreinsun (96% þéttbýlis)",
+    oldReg: { status: "none", krafa: "Eins þreps (síður viðkvæmt til 2029)", gap: ["Nær ekki BOD5 lækkun um 20%", "Nær ekki svifagnalækkun um 50%"] },
+    newReg: { status: "none", krafa: "Eins þreps hreinsun", gap: ["Sömu vandamál"] },
+    euDir: { status: "none", krafa: "Tveggja þrepa hreinsun fyrir 2037", gap: ["Þarf tveggja þrepa hreinsun"] }
+  },
+  {
+    name: "Vestmannaeyjar", region: "Suðurland",
+    coords: [63.4427, -20.2734], pe: 31502, residents: 4470,
+    treatment: "Gróf rist (75% þéttbýlis)",
+    oldReg: { status: "none", krafa: "Eins þreps (síður viðkvæmt til 23.6.2026)", gap: ["Hamarshverfi alveg óhreinsað", "25% þéttbýlisins óhreinsað"] },
+    newReg: { status: "none", krafa: "Eins þreps hreinsun, endurmat 2026", gap: ["Sömu vandamál"] },
+    euDir: { status: "none", krafa: "Tveggja þrepa hreinsun fyrir 2037", gap: ["Þarf heildstæða uppbyggingu"] }
+  },
+  {
+    name: "Egilsstaðir", region: "Austurland",
+    coords: [65.2627, -14.3947], pe: 31254, residents: 2632,
+    treatment: "60% tveggja þrepa, 40% rotþrær (eins þreps)",
+    oldReg: { status: "none", krafa: "Tveggja þrepa hreinsun", gap: ["Aðeins 60% skólps fer í tveggja þrepa", "Skólp fer oft á yfirfall í rigningu"] },
+    newReg: { status: "partial", krafa: "Tveggja þrepa, ný stöð í byggingu", gap: ["Tímaáætlun 2026 (var 2024)"] },
+    euDir: { status: "partial", krafa: "Tveggja þrepa hreinsun", gap: ["Ný stöð uppfyllir kröfur þegar hún kemst í gagnið"] }
+  },
+  {
+    name: "Reykjanesbær", region: "Suðurnes",
+    coords: [64.0049, -22.5645], pe: 27976, residents: 21847,
+    treatment: "Grófhreinsun frá Njarðvík (42%); engin frá Keflavík",
+    oldReg: { status: "none", krafa: "Tveggja þrepa hreinsun", gap: ["58% þéttbýlis fær enga hreinsun", "10-12 útrásir virkar"] },
+    newReg: { status: "none", krafa: "Tveggja þrepa hreinsun", gap: ["Sveitarfélag með aðgerðaáætlun til 2031"] },
+    euDir: { status: "none", krafa: "Tveggja þrepa hreinsun fyrir 2037", gap: ["Þarf heildstæða uppbyggingu samkvæmt áætlun"] }
+  },
+  {
+    name: "Sauðárkrókur", region: "Norðurland vestra",
+    coords: [65.7461, -19.6390], pe: 25466, residents: 2612,
+    treatment: "Engin (margar útrásir)",
+    oldReg: { status: "none", krafa: "Tveggja þrepa hreinsun (eða eins þreps ef síður viðkvæmt)", gap: ["Engin hreinsun yfirleitt", "Sveitarfélag vinnur að skilgreiningu síður viðkvæms viðtaka"] },
+    newReg: { status: "none", krafa: "Sömu kröfur", gap: ["Sömu vandamál"] },
+    euDir: { status: "none", krafa: "Tveggja þrepa hreinsun fyrir 2037", gap: ["Þarf uppbyggingu hreinsistöðvar"] }
+  },
+  {
+    name: "Þorlákshöfn", region: "Suðurland",
+    coords: [63.8553, -21.3760], pe: 17810, residents: 2182,
+    treatment: "Engin (ein útrás)",
+    oldReg: { status: "none", krafa: "Tveggja þrepa hreinsun", gap: ["Engin hreinsun", "Þarf að senda inn ósk um síður viðkvæmt"] },
+    newReg: { status: "none", krafa: "Tveggja þrepa hreinsun", gap: ["Sömu vandamál"] },
+    euDir: { status: "none", krafa: "Tveggja þrepa hreinsun fyrir 2037", gap: ["Þarf hreinsistöð"] }
+  },
+  {
+    name: "Dalvík", region: "Norðurland eystra",
+    coords: [65.9697, -18.5283], pe: 9840, residents: 1360,
+    treatment: "Grófhreinsun (1–6 mm, sett upp 2020)",
+    oldReg: { status: "full", krafa: "Viðeigandi hreinsun", gap: [] },
+    newReg: { status: "full", krafa: "Viðeigandi hreinsun", gap: [] },
+    euDir: { status: "partial", krafa: "Tveggja þrepa hreinsun fyrir 2037", gap: ["Þarf uppfærslu í tveggja þrepa á næstu árum"] }
+  },
+  {
+    name: "Hveragerði", region: "Suðurland",
+    coords: [64.0009, -21.1860], pe: 7000, residents: 3300,
+    treatment: "Ófullnægjandi tveggja þrepa",
+    oldReg: { status: "partial", krafa: "Tveggja þrepa hreinsun", gap: ["Hreinsivirki annar ekki skólpmagni", "Há gerlamengun í Varmá", "Lyfjaleifar finnast í viðtaka"] },
+    newReg: { status: "partial", krafa: "Tveggja þrepa hreinsun", gap: ["Sömu vandamál"] },
+    euDir: { status: "none", krafa: "Tveggja þrepa hreinsun", gap: ["Þarf endurnýjun og stækkun hreinsivirkis"] }
+  },
+  {
+    name: "Húsavík", region: "Norðurland eystra",
+    coords: [66.0454, -17.3380], pe: 6514, residents: 2449,
+    treatment: "Engin",
+    oldReg: { status: "none", krafa: "Viðeigandi hreinsun", gap: ["Engin hreinsun"] },
+    newReg: { status: "none", krafa: "Viðeigandi hreinsun", gap: ["Sömu vandamál"] },
+    euDir: { status: "none", krafa: "Tveggja þrepa hreinsun fyrir 2037", gap: ["Þarf hreinsistöð"] }
+  },
+  {
+    name: "Þórshöfn", region: "Norðurland eystra",
+    coords: [66.1968, -15.3358], pe: 6221, residents: 345,
+    treatment: "Engin",
+    oldReg: { status: "none", krafa: "Viðeigandi hreinsun", gap: ["Engin hreinsun"] },
+    newReg: { status: "none", krafa: "Viðeigandi hreinsun", gap: ["Sömu vandamál"] },
+    euDir: { status: "none", krafa: "Tveggja þrepa hreinsun fyrir 2037", gap: ["Þarf hreinsistöð"] }
+  },
+  {
+    name: "Hella", region: "Suðurland",
+    coords: [63.8348, -20.3892], pe: 4938, residents: 1049,
+    treatment: "Grófhreinsun (ein útrás)",
+    oldReg: { status: "none", krafa: "Tveggja þrepa hreinsun", gap: ["Aðeins grófhreinsun", "Úrbótaáætlun fyrirhuguð"] },
+    newReg: { status: "none", krafa: "Tveggja þrepa hreinsun", gap: ["Sömu vandamál"] },
+    euDir: { status: "none", krafa: "Tveggja þrepa hreinsun", gap: ["Þarf tveggja þrepa stöð"] }
+  },
+  {
+    name: "Garður", region: "Suðurnes",
+    coords: [64.0786, -22.6790], pe: 4232, residents: 1860,
+    treatment: "Engin (tvær útrásir)",
+    oldReg: { status: "none", krafa: "Viðeigandi hreinsun", gap: ["Engin hreinsun"] },
+    newReg: { status: "none", krafa: "Viðeigandi hreinsun", gap: ["Sömu vandamál"] },
+    euDir: { status: "none", krafa: "Tveggja þrepa hreinsun fyrir 2037", gap: ["Þarf hreinsistöð"] }
+  },
+  {
+    name: "Sandgerði", region: "Suðurnes",
+    coords: [64.0411, -22.7110], pe: 3701, residents: 1990,
+    treatment: "Engin (tvær útrásir)",
+    oldReg: { status: "none", krafa: "Viðeigandi hreinsun", gap: ["Engin hreinsun"] },
+    newReg: { status: "none", krafa: "Viðeigandi hreinsun", gap: ["Sömu vandamál"] },
+    euDir: { status: "none", krafa: "Tveggja þrepa hreinsun fyrir 2037", gap: ["Þarf hreinsistöð"] }
+  },
+  {
+    name: "Grindavík", region: "Suðurnes",
+    coords: [63.8424, -22.4338], pe: 3575, residents: 0,
+    treatment: "Engin (3 útrásir)",
+    oldReg: { status: "none", krafa: "Tveggja þrepa hreinsun", gap: ["Engin hreinsun", "Óvissa um losunartölur frá 2022"] },
+    newReg: { status: "none", krafa: "Tveggja þrepa hreinsun", gap: ["Sömu vandamál"] },
+    euDir: { status: "none", krafa: "Tveggja þrepa hreinsun", gap: ["Þarf hreinsistöð, sérstaklega ef Grindavík endurbyggist"] }
+  },
+  {
+    name: "Borgarnes", region: "Vesturland",
+    coords: [64.5407, -21.9220], pe: 3529, residents: 2147,
+    treatment: "Grófhreinsun + sandfelling + fitufleyting",
+    oldReg: { status: "full", krafa: "Viðeigandi hreinsun", gap: [] },
+    newReg: { status: "full", krafa: "Viðeigandi hreinsun", gap: [] },
+    euDir: { status: "partial", krafa: "Tveggja þrepa hreinsun fyrir 2037", gap: ["Þarf uppfærslu í tveggja þrepa á næstu árum"] }
+  },
+  {
+    name: "Ólafsvík", region: "Vesturland",
+    coords: [64.8950, -23.7113], pe: 3195, residents: 977,
+    treatment: "Engin (margar útrásir)",
+    oldReg: { status: "none", krafa: "Viðeigandi hreinsun", gap: ["Engin hreinsun"] },
+    newReg: { status: "none", krafa: "Viðeigandi hreinsun", gap: ["Sömu vandamál"] },
+    euDir: { status: "none", krafa: "Tveggja þrepa hreinsun fyrir 2037", gap: ["Þarf hreinsistöð"] }
+  },
+  {
+    name: "Höfn í Hornafirði", region: "Austurland",
+    coords: [64.2539, -15.2082], pe: 2972, residents: 1764,
+    treatment: "Grófhreinsun (hluti bæjar)",
+    oldReg: { status: "partial", krafa: "Tveggja þrepa (eða síður viðkvæmt)", gap: ["Vinna að skilgreiningu síður viðkvæms 2025", "Verklok grófhreinsunar fyrir lok 2025"] },
+    newReg: { status: "partial", krafa: "Sömu kröfur", gap: ["Í vinnslu"] },
+    euDir: { status: "none", krafa: "Tveggja þrepa hreinsun", gap: ["Þarf uppfærslu"] }
+  },
+  {
+    name: "Ísafjörður", region: "Vestfirðir",
+    coords: [66.0749, -23.1247], pe: 2881, residents: 2679,
+    treatment: "Engin (margar útrásir)",
+    oldReg: { status: "none", krafa: "Viðeigandi hreinsun", gap: ["Engin hreinsun", "Framkvæmdaáætlun til 2030 samþykkt"] },
+    newReg: { status: "none", krafa: "Viðeigandi hreinsun", gap: ["Sömu vandamál, áætlun í gangi"] },
+    euDir: { status: "partial", krafa: "Tveggja þrepa hreinsun fyrir 2037", gap: ["Áætlun til 2030 — vonandi nær á undan ESB-frest"] }
+  },
+  {
+    name: "Hvolsvöllur", region: "Suðurland",
+    coords: [63.7521, -20.2261], pe: 2474, residents: 1124,
+    treatment: "Ófullnægjandi tveggja þrepa",
+    oldReg: { status: "partial", krafa: "Tveggja þrepa hreinsun", gap: ["Ófullnægjandi forhreinsun", "Bakteríumengun í skurðum", "Skortur á mælingum"] },
+    newReg: { status: "partial", krafa: "Tveggja þrepa hreinsun", gap: ["Sömu vandamál"] },
+    euDir: { status: "none", krafa: "Tveggja þrepa hreinsun", gap: ["Þarf endurnýjun hreinsivirkis"] }
+  },
+  {
+    name: "Neskaupsstaður", region: "Austurland",
+    coords: [65.1486, -13.6927], pe: 2404, residents: 1460,
+    treatment: "Engin (margar útrásir)",
+    oldReg: { status: "none", krafa: "Viðeigandi hreinsun", gap: ["Engin hreinsun"] },
+    newReg: { status: "none", krafa: "Viðeigandi hreinsun", gap: ["Sömu vandamál"] },
+    euDir: { status: "none", krafa: "Tveggja þrepa hreinsun fyrir 2037", gap: ["Þarf hreinsistöð"] }
+  },
+  {
+    name: "Stykkishólmur", region: "Vesturland",
+    coords: [65.0750, -22.7269], pe: 2333, residents: 1170,
+    treatment: "Engin (margar útrásir)",
+    oldReg: { status: "none", krafa: "Viðeigandi hreinsun", gap: ["Engin hreinsun"] },
+    newReg: { status: "none", krafa: "Viðeigandi hreinsun", gap: ["Sömu vandamál"] },
+    euDir: { status: "none", krafa: "Tveggja þrepa hreinsun fyrir 2037", gap: ["Þarf hreinsistöð"] }
+  },
+  {
+    name: "Selfoss", region: "Suðurland",
+    coords: [63.9333, -20.9974], pe: 47100, residents: 10414,
+    treatment: "Engin",
+    oldReg: { status: "none", krafa: "Tveggja þrepa hreinsun", gap: ["Engin hreinsun", "Áætlanir um uppsetningu tveggja þrepa"] },
+    newReg: { status: "none", krafa: "Tveggja þrepa hreinsun", gap: ["Verklok áætluð 2025 (E12 í vatnaáætlun)"] },
+    euDir: { status: "none", krafa: "Tveggja þrepa hreinsun", gap: ["Stór fjárfesting framundan"] }
+  },
+  {
+    name: "Siglufjörður", region: "Norðurland vestra",
+    coords: [66.1517, -18.9090], pe: 2160, residents: 1165,
+    treatment: "Ristarhreinsun (2 cm möskvi)",
+    oldReg: { status: "partial", krafa: "Viðeigandi hreinsun", gap: ["Aðeins ristarhreinsun", "Hreinsun frá matvælaiðnaði"] },
+    newReg: { status: "partial", krafa: "Viðeigandi hreinsun", gap: ["Þarf staðfestingu á virkni"] },
+    euDir: { status: "none", krafa: "Tveggja þrepa hreinsun fyrir 2037", gap: ["Þarf hreinsistöð"] }
+  },
+  {
+    name: "Hvammstangi", region: "Norðurland vestra",
+    coords: [65.3961, -20.9412], pe: 1939, residents: 607,
+    treatment: "Grófhreinsun frá iðnaði, annars engin",
+    oldReg: { status: "none", krafa: "Viðeigandi hreinsun", gap: ["Tvær aðalútrásir + fimm minni", "Engin hreinsun á heimilisskólpi"] },
+    newReg: { status: "none", krafa: "Viðeigandi hreinsun", gap: ["Sömu vandamál"] },
+    euDir: { status: "none", krafa: "Tveggja þrepa hreinsun fyrir 2035 (1.000–2.000 pe)", gap: ["Falla undir víkkað gildissvið ESB-tilskipunar"] }
+  },
+  {
+    name: "Blönduós", region: "Norðurland vestra",
+    coords: [65.6594, -20.2772], pe: 1935, residents: 834,
+    treatment: "90% grófhreinsun",
+    oldReg: { status: "partial", krafa: "Viðeigandi hreinsun", gap: ["10% skólps óhreinsað"] },
+    newReg: { status: "partial", krafa: "Viðeigandi hreinsun", gap: ["Lítil vandamál"] },
+    euDir: { status: "none", krafa: "Tveggja þrepa hreinsun fyrir 2035 (1.000–2.000 pe)", gap: ["Falla undir víkkað gildissvið ESB-tilskipunar"] }
+  }
+];
+
+// Status colors
+const statusColors = {
+  full: '#4A9356',
+  partial: '#D4A032',
+  none: '#C44545',
+  unsure: '#6B7B7B'
+};
+const statusLabels = {
+  full: 'Uppfyllir',
+  partial: 'Að hluta',
+  none: 'Uppfyllir ekki',
+  unsure: 'Óvíst'
+};
+
+// Worst status across the three frameworks determines marker color
+function getOverallStatus(fr) {
+  const statuses = [fr.oldReg.status, fr.newReg.status, fr.euDir.status];
+  if (statuses.includes('none')) return 'none';
+  if (statuses.includes('partial')) return 'partial';
+  if (statuses.includes('full')) return 'full';
+  return 'unsure';
+}
+
+// ============================================================
+// MAP INITIALIZATION
+// ============================================================
+const map = L.map('map', {
+  zoomControl: true,
+  scrollWheelZoom: false
+}).setView([64.95, -18.5], 6);
+
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Ocean/World_Ocean_Base/MapServer/tile/{z}/{y}/{x}', {
+  attribution: '© Esri',
+  maxZoom: 13
+}).addTo(map);
+
+// Add overlay with country borders
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+  maxZoom: 13,
+  opacity: 0.7
+}).addTo(map);
+
+try {
+  // Add markers
+  fraveitur.forEach((fr, i) => {
+    const status = getOverallStatus(fr);
+    const size = Math.max(12, Math.min(40, Math.sqrt(fr.pe) / 8));
+    const icon = L.divIcon({
+      className: 'marker-wrap',
+      iconSize: [size, size],
+      iconAnchor: [size / 2, size / 2],
+      html: `<div class="custom-marker" style="width:${size}px;height:${size}px;background:${statusColors[status]};"></div>`
+    });
+    const marker = L.marker(fr.coords, { icon }).addTo(map);
+    marker.bindTooltip(`<strong>${fr.name}</strong><br>${fr.pe.toLocaleString('is-IS')} pe`, { direction: 'top' });
+    marker.on('click', () => showDetail(i));
+  });
+} catch (e) {
+  console.error('Error building markers:', e);
+}
+
+// ============================================================
+// DETAIL PANEL
+// ============================================================
+function showDetail(idx) {
+  const fr = fraveitur[idx];
+  document.getElementById('sidebar-default').classList.add('hidden');
+  document.getElementById('detail-view').classList.add('active');
+
+  const renderBlock = (title, badge, status, body, gaps) => `
+    <div class="compliance-block ${status}">
+      <div class="compliance-title">
+        <span class="compliance-name">${title}</span>
+        <span class="compliance-badge ${status}">${badge}</span>
+      </div>
+      <div class="compliance-detail">
+        <strong>Krafa:</strong> ${body}
+        ${gaps && gaps.length > 0 ? `<ul class="gap-list">${gaps.map(g => `<li>${g}</li>`).join('')}</ul>` : ''}
+      </div>
+    </div>
+  `;
+
+  const html = `
+    <div class="detail-name">${fr.name}</div>
+    <div class="detail-region">${fr.region}</div>
+    <div class="detail-stats">
+      <div class="detail-stat">
+        <div class="label">Persónueiningar</div>
+        <div class="value">${fr.pe.toLocaleString('is-IS')}</div>
+      </div>
+      <div class="detail-stat">
+        <div class="label">Íbúar</div>
+        <div class="value">${fr.residents.toLocaleString('is-IS')}</div>
+      </div>
+    </div>
+    <div style="margin-bottom:1.5rem;">
+      <div style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--teal-light);margin-bottom:0.25rem;">Núverandi hreinsun</div>
+      <div style="font-size:0.95rem;color:#fff;line-height:1.4;">${fr.treatment}</div>
+    </div>
+    ${renderBlock('Eldri reglugerð 798/1999', statusLabels[fr.oldReg.status], fr.oldReg.status, fr.oldReg.krafa, fr.oldReg.gap)}
+    ${renderBlock('Núverandi reglugerð 1450/2025', statusLabels[fr.newReg.status], fr.newReg.status, fr.newReg.krafa, fr.newReg.gap)}
+    ${renderBlock('ESB-tilskipun 2024/3019', statusLabels[fr.euDir.status], fr.euDir.status, fr.euDir.krafa, fr.euDir.gap)}
+  `;
+
+  document.getElementById('detail-content').innerHTML = html;
+}
+
+function closeDetail() {
+  document.getElementById('sidebar-default').classList.remove('hidden');
+  document.getElementById('detail-view').classList.remove('active');
+}
+
+// ============================================================
+// LAWS SECTION
+// ============================================================
+const laws = [
+  {
+    type: "Lög",
+    name: "Lög um hollustuhætti og mengunarvarnir, nr. 7/1998",
+    meta: "Síðast breytt 30. des. 2025",
+    purpose: "Grunnlagastoð heildarumhverfisverndar og eftirlits á Íslandi. Veitir heimild til að setja reglugerðir um fráveitur og skólphreinsun.",
+    keyPoints: [
+      "Heilbrigðisnefndir eru starfsleyfisveitendur fyrir fráveitur yfir 50 pe",
+      "Umhverfis- og orkustofnun fer með samræmingu og leiðsögn",
+      "Lögin gera ráð fyrir þvingunarúrræðum og viðurlögum",
+      "Síðasta breyting innleiddi tilskipun 2019/904 (einnota plastvörur)"
+    ],
+    changes: "Þarfnast nýrra lagaheimilda fyrir framlengt framleiðendaábyrgðarkerfi (EPR) lyfja- og snyrtivörufyrirtækja. Bæta þarf við skyldu sveitarfélaga til að tryggja aðgang allra að hreinlæti. Heilsueftirlit í skólpi (wastewater-based epidemiology) krefst sennilega nýs lagaákvæðis eða breytinga á lögum um heilbrigðisþjónustu."
+  },
+  {
+    type: "Lög",
+    name: "Lög um uppbyggingu og rekstur fráveitna, nr. 9/2009",
+    meta: "Síðast breytt 1. jan. 2025 (L. 110/2024)",
+    purpose: "Skilgreina skyldur sveitarfélaga til að byggja upp og reka fráveitur og setur fram rétt og skyldur eigenda og notenda.",
+    keyPoints: [
+      "Sveitarfélög skulu koma á fót sameiginlegri fráveitu í þéttbýli",
+      "Heimila gjaldtöku fyrir fráveituþjónustu",
+      "Gera kleift að framselja rekstur til lögaðila",
+      "Skilgreina réttindi og skyldur eigenda fasteigna"
+    ],
+    changes: "Víkka skyldu sveitarfélaga niður í þéttbýli ≥ 1.000 pe þar sem þegar er safnkerfi (nú aðeins 2.000 pe). Bæta við ákvæðum um samþætta vatnsáætlanagerð (IUWMP) þvert á sveitarfélagamörk. Skoða þarf greiðslufyrirkomulag tengt framlengt framleiðendaábyrgð. Mögulega styrkja heimildir til endurnýtingar á seyru og hreinsuðu skólpi."
+  },
+  {
+    type: "Reglugerð",
+    name: "Reglugerð nr. 1450/2025 um fráveitur og skólphreinsun",
+    meta: "Tók gildi 19. desember 2025",
+    purpose: "Aðalreglugerð um söfnun, hreinsun og losun skólps á Íslandi. Kom í stað nr. 798/1999. Innleiðir 91/271/EBE og 98/15/EB.",
+    keyPoints: [
+      "Meginregla um tveggja þrepa hreinsun fyrir þéttbýli ≥ 2.000 pe",
+      "Skilgreinir viðkvæm og síður viðkvæm svæði",
+      "Ný ákvæði um yfirfall, blágrænar ofanvatnslausnir, ferðasalerni",
+      "Krefst gagnaskil til nýrrar gagnagáttar UOS",
+      "Innleiðir ekki nýju ESB-tilskipunina 2024/3019"
+    ],
+    changes: "Þarfnast verulegrar breytinga eða nýrrar reglugerðar: víkka gildissvið niður í 1.000 pe; bæta við skyldu um þriggja þrepa hreinsun ≥ 150.000 pe; innleiða fjórða þrep (örmengunarefni); bæta við kröfum um orkuhlutleysi fráveitustöðva fyrir 2045; samþættar vatnsáætlanir (IUWMP) fyrir þéttbýli ≥ 100.000 pe; herða ákvæði um yfirfall (≤ 2% árlegrar losunar); innleiða heilsueftirlit í skólpi (SARS-CoV-2, pólíó, AMR)."
+  },
+  {
+    type: "Reglugerð",
+    name: "Reglugerð nr. 982/2010 um fráveitur sveitarfélaga",
+    meta: "Tók gildi 16. desember 2010",
+    purpose: "Rekstrarreglur, hlutverk stjórnar fráveitu, gjaldskrá og þjónusta fráveitna í eigu sveitarfélaga.",
+    keyPoints: [
+      "Sveitarstjórn skipar stjórn fráveitu eða nefnd",
+      "Stjórn ber ábyrgð á rekstri, gjaldskrá og umhverfismarkmiðum",
+      "Sveitarstjórn ræður fráveitustjóra",
+      "Gildir aðeins um fráveitur í eigu sveitarfélaga"
+    ],
+    changes: "Líklega minni breytinga þörf. Bæta þarf við ákvæðum um þátttöku í samráðshópi um fráveitur (sbr. ákvæði 1450/2025) og hugsanlega skyldur um þátttöku í samþættri vatnsáætlanagerð fyrir stærri sveitarfélög."
+  },
+  {
+    type: "Reglugerð",
+    name: "Reglugerð nr. 799/1999 um meðhöndlun seyru",
+    meta: "Uppfærð 8. september 2025",
+    purpose: "Kröfur um meðhöndlun og notkun seyru frá skólphreinsistöðvum á landbúnaðarlandi.",
+    keyPoints: [
+      "Skilgreinir gerðir seyru og leyfilegar notkunaraðferðir",
+      "Krefst skráningar og skýrslugjafar til Umhverfis- og orkustofnunar",
+      "Heimilar notkun seyru í landbúnaði undir vissum skilyrðum",
+      "Heilbrigðisnefndir gefa skýrslur til EFTA"
+    ],
+    changes: "Bæta þarf við kröfum um fosfórendurvinnslu úr seyru sbr. tilskipun 2024/3019, 20. gr. Uppfæra flokkun og gæðakröfur. Samræma við nýjar ESB-reglur um hringrásarhagkerfi og úrgang. Setja markmið um lágmarks endurnýtingar- og endurvinnsluhlutfall fyrir fosfór."
+  },
+  {
+    type: "Lög",
+    name: "Lög um umhverfismat framkvæmda og áætlana, nr. 111/2021",
+    meta: "Síðast breytt 17. jan. 2026",
+    purpose: "Innleiða EES-gerðirnar 2001/42/EB, 2011/92/ESB og 2014/52/ESB um umhverfismat áætlana og framkvæmda.",
+    keyPoints: [
+      "Stærri fráveitur og útbyggingarverkefni þurfa umhverfismat",
+      "Almenningur hefur rétt til þátttöku í umhverfismati",
+      "Stærri þéttbýli yfir 10.000 pe falla undir A-flokk"
+    ],
+    changes: "Tilskipun 2024/3019 mun krefjast að ný stór hreinsistöðvarverkefni á viðkvæmum svæðum fái ítarlegt umhverfismat. Mat á samlegðaráhrifum (cumulative impacts) verður mikilvægara í tengslum við samþættar vatnsáætlanir. Þátttökuferli almennings þarf að uppfæra í samræmi við 25. gr. tilskipunarinnar (aðgangur að réttarvernd)."
+  },
+  {
+    type: "Ný reglugerð",
+    name: "Reglugerð um samþætta vatnsáætlanir (IUWMP)",
+    meta: "Þarf að setja á næstu árum",
+    purpose: "Ný reglugerð sem útfærir hvernig þéttbýli ≥ 100.000 pe og ≥ 10.000 pe (þar sem stormvatn er vandamál) skulu gera samþætta vatnsáætlun.",
+    keyPoints: [
+      "Á Íslandi nær þetta aðallega til höfuðborgarsvæðisins (Reykjavík)",
+      "Krefst þverstjórnsýslusamstarfs sveitarfélaga",
+      "Felur í sér greiningar á stormvatni og yfirfalli",
+      "Áætlun þarf að uppfæra á sex ára fresti"
+    ],
+    changes: "Ný reglugerð sem á að innleiða 5. gr. tilskipunar 2024/3019. Þarf að skilgreina ferli, skylduinnihald áætlana og samspil við vatnaáætlun samkvæmt lögum nr. 36/2011. Áætlanir fyrir 100.000+ pe þéttbýli fyrir 2033 og fyrir 10.000–100.000 pe á áhættusvæðum fyrir 2039."
+  },
+  {
+    type: "Ný reglugerð",
+    name: "Reglugerð um framlengt framleiðendaábyrgð (EPR)",
+    meta: "Þarf að setja fyrir 2028",
+    purpose: "Innleiða EPR-kerfi fyrir lyfja- og snyrtivörufyrirtæki sbr. 9. gr. tilskipunar 2024/3019. Framleiðendur greiða hluta af kostnaði fjórða þreps hreinsunar.",
+    keyPoints: [
+      "Tekur til lyfja og snyrtivara sem mynda örmengunarefni í skólpi",
+      "Undanþágur fyrir litla framleiðendur (< 1 tonn á ári)",
+      "Framleiðendur skulu sameinast um miðlæga umsýslu",
+      "Greiðslur eiga að standa undir kostnaði fjórða þreps hreinsunar"
+    ],
+    changes: "Alveg ný reglugerð. Þarf samhliða lagabreytingu á lögum nr. 7/1998 eða nýtt lagafrumvarp. Skoða þarf samspil við aðrar EPR-reglur (rafhlöður, raftæki, plast). Mikið hagsmunamat — íslenskt lyfjafyrirtæki er lítið en innflutningur stór."
+  },
+  {
+    type: "Ný reglugerð",
+    name: "Reglugerð um fjórða þrep — hreinsun á örmengunarefnum",
+    meta: "Þarf að setja eftir tæknilegar leiðbeiningar ESB (~2028)",
+    purpose: "Innleiða kröfur 8. gr. tilskipunar 2024/3019 um fjórða þreps hreinsun fyrir örmengunarefni (lyfjaleifar, snyrtivörur, örplast) í stöðvum ≥ 150.000 pe og ≥ 10.000 pe á áhættusvæðum.",
+    keyPoints: [
+      "Á Íslandi nær þetta nú til höfuðborgarsvæðisins (352.440 pe)",
+      "Hreinsa skal a.m.k. 80% af 12 mismunandi vísabreytum",
+      "Krefst sérhæfðs búnaðar (ósón, virkjað kol, eða svipað)",
+      "Tímamörk: 100% fyrir 2045 með millimarkmiðum"
+    ],
+    changes: "Alveg ný reglugerð. Krefst þróunar nýrrar tækniþekkingar á Íslandi. Mikill kostnaður — 5–8 milljarðar fyrir fjórða þrep í höfuðborgarstöð. Tækniþróun ESB næstu ár mun móta endanlegar kröfur."
+  },
+  {
+    type: "Ný reglugerð",
+    name: "Reglugerð um heilsueftirlit í skólpi",
+    meta: "Ný — wastewater-based epidemiology",
+    purpose: "Innleiða kröfur tilskipunar um vöktun heilsubreyta í skólpi (SARS-CoV-2 og afbrigði, pólíó, inflúensa, AMR o.fl.).",
+    keyPoints: [
+      "Vöktun ≥ 100.000 pe þéttbýla",
+      "Skylda til vöktunar í heilbrigðisneyðarástandi",
+      "Samstarf við ECDC, HERA og WHO",
+      "Samræmd sýnataka og greiningaraðferðir"
+    ],
+    changes: "Nýtt eftirlitskerfi. Krefst samstarfs við Landlæknisembætti, Sóttvarnastofnun og rannsóknarstofur. Á Íslandi: aðallega höfuðborgarstöð. Lagaheimild gæti þurft í 7/1998 eða heilbrigðislöggjöf um persónuvernd og gagnaöflun."
+  }
+];
+
+try {
+  const lawsGrid = document.getElementById('laws-grid');
+  laws.forEach((law, i) => {
+    const card = document.createElement('article');
+    card.className = 'law-card';
+    card.innerHTML = `
+      <div class="law-card-header" onclick="this.parentElement.classList.toggle('open')">
+        <div class="law-type">${law.type}</div>
+        <div class="law-name">${law.name}</div>
+        <div class="law-meta">
+          <span>${law.meta}</span>
+          <span class="law-expand">+</span>
+        </div>
+      </div>
+      <div class="law-card-body">
+        <div class="law-card-content">
+          <div class="law-section">
+            <h4>Markmið og hlutverk</h4>
+            <p>${law.purpose}</p>
+          </div>
+          <div class="law-section">
+            <h4>Lykilatriði</h4>
+            <ul>${law.keyPoints.map(p => `<li>${p}</li>`).join('')}</ul>
+          </div>
+          <div class="change-banner">
+            <div class="change-banner-icon">!</div>
+            <div class="change-banner-text">
+              <strong>Breytingar v/ ESB-tilskipunar 2024/3019</strong>
+              ${law.changes}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    lawsGrid.appendChild(card);
+  });
+} catch (e) {
+  console.error('Error building laws grid:', e);
+}
+
+// ============================================================
+// CHARTS
+// ============================================================
+if (typeof Chart !== 'undefined') {
+  try {
+    // Chart.js default settings
+    Chart.defaults.color = 'rgba(255,255,255,0.7)';
+    Chart.defaults.font.family = 'Inter, sans-serif';
+    Chart.defaults.font.size = 12;
+
+// Current regulation cost breakdown
+new Chart(document.getElementById('chart-current'), {
+  type: 'bar',
+  data: {
+    labels: [
+      ['Tveggja þrepa hreinsun', 'í ferskvatn/grunnvatni'],
+      ['Viðunandi hreinsun', 'í strandsjó < 10.000 pe'],
+      ['Eins þreps í stærri', 'byggðum við síður viðkv.']
+    ],
+    datasets: [
+      {
+        label: 'Neðri mörk (ma.kr.)',
+        data: [6, 10, 13],
+        backgroundColor: 'rgba(0, 173, 177, 0.6)',
+        borderColor: '#00ADB1',
+        borderWidth: 1
+      },
+      {
+        label: 'Efri mörk (ma.kr.)',
+        data: [9, 17, 20],
+        backgroundColor: 'rgba(168, 216, 217, 0.4)',
+        borderColor: '#A8D8D9',
+        borderWidth: 1
+      }
+    ]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'bottom', labels: { padding: 16 } },
+      tooltip: {
+        callbacks: { label: c => `${c.dataset.label}: ${c.raw} ma.kr.` }
+      }
+    },
+    scales: {
+      x: {
+        grid: { color: 'rgba(168, 216, 217, 0.1)' },
+        ticks: { color: 'rgba(255,255,255,0.6)' },
+        title: { display: true, text: 'Milljarðar króna', color: 'rgba(255,255,255,0.6)' }
+      },
+      y: {
+        grid: { display: false },
+        ticks: { color: 'rgba(255,255,255,0.85)', font: { size: 11 } }
+      }
+    }
+  }
+});
+
+// New EU directive cost breakdown
+new Chart(document.getElementById('chart-new'), {
+  type: 'bar',
+  data: {
+    labels: [
+      ['2ja þreps í 1.000–2.000 pe', '(2035)'],
+      ['2ja þreps í 2.000+ pe', 'í strandsjó (2037)'],
+      ['3ja þreps ≥150.000 pe', '(2039)'],
+      ['4ða þreps ≥150.000 pe', '(2045)'],
+      ['Rýmd í lagnakerfi', '≥100.000 pe (2039)'],
+      ['Rýmd í lagnakerfi', '10.000–100.000 pe (2045)']
+    ],
+    datasets: [
+      {
+        label: 'Neðri mörk (ma.kr.)',
+        data: [2, 13, 21, 5, 4, 4],
+        backgroundColor: 'rgba(0, 173, 177, 0.6)',
+        borderColor: '#00ADB1',
+        borderWidth: 1
+      },
+      {
+        label: 'Efri mörk (ma.kr.)',
+        data: [4, 21, 34, 8, 7, 7],
+        backgroundColor: 'rgba(168, 216, 217, 0.4)',
+        borderColor: '#A8D8D9',
+        borderWidth: 1
+      }
+    ]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'bottom', labels: { padding: 16 } },
+      tooltip: {
+        callbacks: { label: c => `${c.dataset.label}: ${c.raw} ma.kr.` }
+      }
+    },
+    scales: {
+      x: {
+        grid: { color: 'rgba(168, 216, 217, 0.1)' },
+        ticks: { color: 'rgba(255,255,255,0.6)' },
+        title: { display: true, text: 'Milljarðar króna', color: 'rgba(255,255,255,0.6)' }
+      },
+      y: {
+        grid: { display: false },
+        ticks: { color: 'rgba(255,255,255,0.85)', font: { size: 11 } }
+      }
+    }
+  }
+});
+
+  } catch (e) {
+    console.error('Error initializing charts:', e);
+  }
+} else {
+  console.warn('Chart.js not loaded — skipping charts');
+}
+
+// ============================================================
+// COMPARISON BARS (animated on scroll)
+// ============================================================
+// Reference values for context (approximate, public figures)
+const comparisons = [
+  { name: 'Fráveitur Íslands (heild, 20 ár)', sub: 'Efla 2026, efri mörk', value: 127, highlight: true },
+  { name: 'Borgarlínan (heildaráætlun)', sub: 'Áætlun 2023, allir áfangar', value: 130 },
+  { name: 'Nýr Landspítali', sub: 'Heildarkostnaður', value: 120 },
+  { name: 'Vegagerð á ári', sub: 'Samgönguáætlun', value: 30 },
+  { name: 'Húsnæðisstuðningur ríkis á ári', sub: 'Fjárlög 2024', value: 17 },
+  { name: 'Hvalfjarðargöngin (verðlag 2024)', sub: 'Uppfært', value: 11 },
+  { name: 'LIFE Icewater verkefni', sub: '6 ár, þ.m.t. styrkur', value: 5.8 }
+];
+
+try {
+  const maxVal = Math.max(...comparisons.map(c => c.value));
+  const compareBars = document.getElementById('compare-bars');
+  comparisons.forEach((c, i) => {
+    const widthPct = (c.value / maxVal * 100).toFixed(1);
+    const bar = document.createElement('div');
+    bar.className = `compare-bar ${c.highlight ? 'highlight' : ''}`;
+    bar.innerHTML = `
+      <div class="name">
+        <strong>${c.name}</strong>
+        <div class="small">${c.sub}</div>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill ${c.highlight ? 'highlight' : ''}" data-width="${widthPct}" style="width:0%;"></div>
+    </div>
+      <div class="value">${c.value} ma.kr.</div>
+    `;
+    compareBars.appendChild(bar);
+  });
+
+  // Animate bars - use IntersectionObserver if supported, else animate immediately
+  function animateBars() {
+    const fills = document.querySelectorAll('#compare-bars .bar-fill');
+    fills.forEach((fill, i) => {
+      setTimeout(() => {
+        fill.style.width = fill.dataset.width + '%';
+      }, i * 120);
+    });
+  }
+
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          animateBars();
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    observer.observe(document.getElementById('compare-bars'));
+  } else {
+    setTimeout(animateBars, 200);
+  }
+} catch (e) {
+  console.error('Error building comparison bars:', e);
+}
+
+</script>
+</body>
+</html>
